@@ -2,7 +2,7 @@
 // analyzer over sample inputs, so every check and score is self-consistent.
 // All domains below are fictional examples.
 
-import { DEFAULT_KEYWORDS, analyzeEmail, analyzeUrl, type AdminUser, type KeywordRule, type ReputationResult, type ScanResult, type ScanType, type SuspiciousKeyword } from "@phishlens/core";
+import { DEFAULT_KEYWORDS, analyzeEmail, analyzeUrl, riskiestLink, type AdminUser, type KeywordRule, type ReputationResult, type ScanResult, type ScanType, type SuspiciousKeyword } from "@phishlens/core";
 
 /** Scans seeded for whoever is signed in use this owner id. */
 export const SELF = "self";
@@ -44,6 +44,12 @@ export function analyzeUrlWithMockReputation(url: string, keywords: KeywordRule[
   return analyzeUrl(url, keywords, mockReputation(url, analyzeUrl(url, keywords).riskScore));
 }
 
+/** Like the API, looks up only the riskiest link in the message. */
+function analyzeEmailWithMockReputation(content: string, keywords: KeywordRule[]) {
+  const link = riskiestLink(content, keywords);
+  return analyzeEmail(content, keywords, link ? mockReputation(link, analyzeUrl(link, keywords).riskScore) : []);
+}
+
 export function buildScan(
   type: ScanType,
   content: string,
@@ -51,7 +57,7 @@ export function buildScan(
   userId: string,
   keywords: KeywordRule[] = DEFAULT_KEYWORDS,
 ): ScanResult {
-  const analysis = type === "url" ? analyzeUrlWithMockReputation(content, keywords) : analyzeEmail(content, keywords);
+  const analysis = type === "url" ? analyzeUrlWithMockReputation(content, keywords) : analyzeEmailWithMockReputation(content, keywords);
   return {
     id: `scn_${hash(content + createdAt.toISOString()).toString(36)}`,
     type,

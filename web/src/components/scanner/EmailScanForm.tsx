@@ -40,7 +40,7 @@ export function EmailScanForm({ onSubmit, disabled }: { onSubmit: (content: stri
       <Field
         label="Email or message content"
         error={error}
-        hint="Paste the subject and body. Include any links exactly as they appear."
+        hint="Paste the subject and body. Include any links exactly as they appear; the riskiest one is looked up on VirusTotal and Google Safe Browsing."
       >
         {({ id, describedBy, invalid }) => (
           <div className="relative">

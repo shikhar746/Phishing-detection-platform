@@ -1,0 +1,6 @@
+text,label,type
+"Hi, it's your manager. I'm stuck in a meeting. Buy five Amazon vouchers and send me the codes, I'll pay you back.",scam,impersonation
+"Aapka KYC expire ho gaya hai, aaj update nahi kiya toh khata band ho jayega.",scam,kyc
+"Part-time job from home, earn ₹3,000 daily. Pay a ₹499 registration fee to confirm your seat.",scam,job
+"482913 is your OTP for a payment of Rs 1,250. Do not share it with anyone.",genuine,otp
+"Your password was changed today. If this was you, there is nothing else to do.",genuine,notice

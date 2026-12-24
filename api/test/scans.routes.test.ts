@@ -107,7 +107,7 @@ describe('POST /api/scans/url', () => {
 })
 
 describe('POST /api/scans/email', () => {
-  it('analyzes the message without calling the URL reputation services', async () => {
+  it('analyzes a message without links without calling the reputation services', async () => {
     const res = await request(app).post('/api/scans/email').send({ content: `  ${BANK_EMAIL}  ` })
     expect(res.status).toBe(201)
     expect(res.body.scan).toMatchObject({
@@ -120,10 +120,55 @@ describe('POST /api/scans/email', () => {
     expect(checkReputation).not.toHaveBeenCalled()
   })
 
+  it('looks up only the riskiest link, without submitting it, and rates a flagged one high', async () => {
+    vi.mocked(checkReputation).mockResolvedValueOnce(flagged)
+    const content = 'Notes are at https://docs.example-company.com/a and http://notes.example-shop.top/b, see you Monday.'
+    const res = await request(app).post('/api/scans/email').send({ content })
+    expect(checkReputation).toHaveBeenCalledTimes(1)
+    expect(checkReputation).toHaveBeenCalledWith('http://notes.example-shop.top/b', { submitUnknown: false })
+    expect(res.body.scan).toMatchObject({ riskLevel: 'high', reputation: flagged })
+  })
+
+  it('still scores the message when the reputation services are unavailable', async () => {
+    const res = await request(app).post('/api/scans/email').send({ content: 'Notes are at https://docs.example-company.com/a' })
+    expect(res.status).toBe(201)
+    expect(res.body.scan).toMatchObject({ riskLevel: 'low', riskScore: 0 })
+  })
+
   it('requires enough text', async () => {
     const res = await request(app).post('/api/scans/email').send({ content: 'too short' })
     expect(res.status).toBe(400)
     expect(res.body.error.message).toMatch(/at least 20 characters/)
+  })
+})
+
+describe('DELETE /api/scans/:id', () => {
+  const scan = async (cookie: string) => (await request(app).post('/api/scans/url').set('Cookie', cookie).send({ url: PHISHING })).body.scan
+  const del = (id: string, cookie = '') => request(app).delete(`/api/scans/${id}`).set('Cookie', cookie)
+
+  it('removes the scan from history, reports and the user’s scan count', async () => {
+    const { userRow } = await import('./helpers.js')
+    const me = await signedIn()
+    const first = await scan(me.cookie)
+    const second = await scan(me.cookie)
+    expect((await del(first.id, me.cookie)).status).toBe(204)
+    expect((await allScans()).map((s) => s.id)).toEqual([second.id])
+    expect((await userRow(me.user.id))?.scanCount).toBe(1)
+    await del(second.id, me.cookie)
+    expect((await request(app).get('/api/reports').set('Cookie', me.cookie)).body.reports).toEqual([])
+  })
+
+  it('refuses other users’ scans, unknown ids, invalid ids and signed-out requests', async () => {
+    const me = await signedIn()
+    const other = await signedIn()
+    const theirs = await scan(other.cookie)
+    const res = await del(theirs.id, me.cookie)
+    expect(res.status).toBe(404)
+    expect(res.body.error.code).toBe('SCAN_NOT_FOUND')
+    expect((await del('0'.repeat(24), me.cookie)).status).toBe(404)
+    expect((await del('nope', me.cookie)).status).toBe(400)
+    expect((await del(theirs.id)).status).toBe(401)
+    expect(await allScans()).toHaveLength(1)
   })
 })
 

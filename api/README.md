@@ -17,8 +17,9 @@ src/
   config/env.ts            typed, validated environment
   routes/                  auth, scans, reports, admin
   controllers/             request → response, throwing HttpError on failure
-  services/scanner.ts      scan pipeline: rules + reputation → save
+  services/scanner.ts      scan pipeline: rules + reputation (+ AI for messages) → save
   services/keywords.ts     cached admin keyword list
+  services/llm/            optional AI scam check for messages; mask.ts hides private details first
   services/reputation/     VirusTotal v3 + Safe Browsing v4 clients
   models/                  Mongoose schemas (users, scans, keywords), enums shared with core
   repositories/            all database access (users, scans, reports, keywords)
@@ -43,6 +44,7 @@ scripts/local-mongo.ts     `npm run db:local`: a local MongoDB without installin
 | POST | `/api/scans/url` | optional | `{ url }` → 201 `{ scan }`; saved only when signed in |
 | POST | `/api/scans/email` | optional | `{ content }` → 201 `{ scan }`; saved only when signed in |
 | GET | `/api/scans` | signed in | `{ scans }`, newest first |
+| DELETE | `/api/scans/:id` | signed in | permanently deletes your own scan → 204 |
 | GET | `/api/scans/stats` | signed in | `{ stats, daily }` (14-day chart) |
 | GET | `/api/reports` | signed in | `{ reports }`: summary + one per distinct flagged content |
 | GET | `/api/admin/analytics` | admin | `{ analytics, daily }` platform-wide |
@@ -61,12 +63,17 @@ Every error uses one envelope, written only by the error handler:
 2. For URLs, the keyword list (cached for a minute) and both reputation
    lookups run **in parallel**. Each lookup has a 6 s timeout; a failure or a
    missing key becomes an "unavailable" result instead of failing the scan.
-3. `@phishlens/core` scores rules + reputation into a verdict.
-4. For signed-in users, the scan is saved. A medium or high scan *is* a threat
+   For messages, only the riskiest link is looked up, and it is never submitted
+   to VirusTotal, because links in messages can be personal.
+3. If `LLM_SPACE_URL` is set, messages also go to the AI model, with phone
+   numbers, codes, account numbers, emails and UPI IDs hidden. It can only add
+   points; a slow, failing or confused model adds none (`LLM_TIMEOUT_MS`, 10 s).
+4. `@phishlens/core` scores all of it into a verdict.
+5. For signed-in users, the scan is saved. A medium or high scan *is* a threat
    report: `GET /api/reports` reads flagged scans and describes them with
    core's `scanReport()`, so nothing extra is stored or can drift.
 
-VirusTotal URLs it has never seen are submitted for analysis and reported as
+For URL scans, addresses VirusTotal has never seen are submitted for analysis and reported as
 "not yet known" — that is not treated as clean. The free VirusTotal tier
 allows 4 lookups a minute; `SCAN_RATE_LIMIT_MAX` limits scans per user.
 
@@ -109,7 +116,9 @@ fake repositories, network or `.env` needed.
 
 - `auth.routes.test.ts` — app wiring, register/login/me/refresh/logout, suspension, error handling
 - `google.routes.test.ts`, `google.lib.test.ts` — Google sign-in and ID-token verification
-- `scans.routes.test.ts` — scanning, persistence, history, stats, reports
+- `mask.test.ts` — hiding private details
+- `llm.test.ts` — the AI check, against a local server that speaks Gradio's API
+- `scans.routes.test.ts` — scanning, persistence, deletion, history, stats, reports
 - `admin.routes.test.ts` — admin access, analytics, users, logs, keywords
 - `reputation.test.ts` — VirusTotal and Safe Browsing clients, timeouts
 - `rateLimit.test.ts` — per-user scan limits, X-Forwarded-For handling

@@ -92,6 +92,6 @@ export function categorize(checks: CheckResult[]): ThreatCategory {
   if (failed.has("rep-safe-browsing") || failed.has("rep-virustotal")) return "malicious-reputation";
   if (failed.has("brand")) return "brand-impersonation";
   if (failed.has("credential")) return "credential-harvesting";
-  if (failed.has("threat") || failed.has("urgency") || failed.has("scam")) return "urgency-scam";
+  if (failed.has("threat") || failed.has("urgency") || failed.has("scam") || failed.has("ai")) return "urgency-scam";
   return "insecure-transport";
 }

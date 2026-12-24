@@ -45,6 +45,16 @@ export const scansRepo = {
     return toScan(doc.toObject())
   },
 
+  /** Permanently deletes one of the user's own scans; false when they have no such scan. */
+  async remove(userId: string, id: string): Promise<boolean> {
+    const { deletedCount } = await ScanModel.deleteOne({ _id: new Types.ObjectId(id), ...scope(userId) })
+    if (!deletedCount) return false
+    await UserModel.updateOne({ _id: new Types.ObjectId(userId), scanCount: { $gt: 0 } }, { $inc: { scanCount: -1 } }).catch(
+      (err: unknown) => console.error('could not update user activity counters', err),
+    )
+    return true
+  },
+
   /** A user's scans, newest first. */
   listByUser: (userId: string) => newestFirst(scope(userId)),
 

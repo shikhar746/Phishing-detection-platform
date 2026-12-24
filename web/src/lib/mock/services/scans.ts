@@ -21,6 +21,11 @@ export const mockScanService: ScanService = {
     return db.scans.mine();
   },
 
+  async remove(id) {
+    await latency();
+    db.scans.remove(id);
+  },
+
   async stats() {
     await latency();
     const scans = db.scans.mine();

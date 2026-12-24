@@ -13,7 +13,7 @@ import { EmptyState, Skeleton } from "@/components/ui/States";
 import { useAuth } from "@/context/AuthProvider";
 import { useAsync } from "@/lib/hooks/useAsync";
 import { scanService } from "@/lib/services/scans";
-import type { ScanStats } from "@phishlens/core";
+import type { ScanResult, ScanStats } from "@phishlens/core";
 
 const CHART_TITLE = "Scans per day by risk level, last 14 days";
 
@@ -34,6 +34,12 @@ export function DashboardView() {
   const { user } = useAuth();
   const stats = useAsync(() => scanService.stats());
   const history = useAsync(() => scanService.history());
+
+  async function remove(scan: ScanResult) {
+    await scanService.remove(scan.id);
+    history.setData((scans) => scans.filter((s) => s.id !== scan.id));
+    stats.reload();
+  }
 
   return (
     <>
@@ -78,7 +84,7 @@ export function DashboardView() {
       <Reveal className="mt-6">
         <Card as="section" aria-labelledby="history-heading" className="overflow-hidden">
           <CardHeader id="history-heading" title="Scan history" description="Select a scan to see its full report." className="pb-4" />
-          <ScanHistoryTable state={history} caption="Your scan history" />
+          <ScanHistoryTable state={history} caption="Your scan history" onDelete={remove} />
         </Card>
       </Reveal>
     </>

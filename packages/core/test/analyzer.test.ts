@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeEmail, analyzeUrl, categorize, DEFAULT_KEYWORDS, levelForScore, registrableDomain } from "../src/index.js";
+import { analyzeEmail, analyzeUrl, categorize, DEFAULT_KEYWORDS, levelForScore, registrableDomain, riskiestLink } from "../src/index.js";
 
 const fired = (checks: { id: string; weight: number }[]) => checks.filter((c) => c.weight > 0).map((c) => c.id);
 
@@ -118,6 +118,7 @@ describe("categorize", () => {
     expect(categorize([c("brand"), c("credential")])).toBe("brand-impersonation");
     expect(categorize([c("credential"), c("urgency")])).toBe("credential-harvesting");
     expect(categorize([c("scam")])).toBe("urgency-scam");
+    expect(categorize([c("ai")])).toBe("urgency-scam");
     expect(categorize([c("https")])).toBe("insecure-transport");
   });
 });
@@ -191,5 +192,36 @@ describe("reputation floor", () => {
   it("ignores clean and unavailable results", () => {
     const r = analyzeUrl(clean, DEFAULT_KEYWORDS, [{ source: "safe-browsing", status: "unavailable", summary: "x" }]);
     expect(r.riskLevel).toBe("low");
+  });
+});
+
+describe("links inside messages", () => {
+  const clean = "https://docs.example-company.com/welcome";
+  const message = `Hi Priya, the notes are at ${clean}. See you Monday.`;
+
+  it("picks the riskiest link, normalized and without trailing punctuation", () => {
+    expect(riskiestLink(`See ${clean}, or http://secure-paypal-login-free.com.`, DEFAULT_KEYWORDS)).toBe("http://secure-paypal-login-free.com");
+    expect(riskiestLink("Go to www.example.com/a!", DEFAULT_KEYWORDS)).toBe("http://www.example.com/a");
+  });
+
+  it("finds no link in plain text or in links that can't be scanned", () => {
+    expect(riskiestLink("Lunch at noon?", DEFAULT_KEYWORDS)).toBeNull();
+    expect(riskiestLink("Dev server: http://localhost:3000/login", DEFAULT_KEYWORDS)).toBeNull();
+  });
+
+  it("rates a harmless-looking message high when its link is flagged, and names the link", () => {
+    expect(analyzeEmail(message, DEFAULT_KEYWORDS).riskLevel).toBe("low");
+    const r = analyzeEmail(message, DEFAULT_KEYWORDS, [{ source: "safe-browsing", status: "flagged", summary: "x" }]);
+    expect(r.riskScore).toBe(85);
+    expect(r.recommendation).toBe("Do Not Click or Reply");
+    expect(r.checks.find((c) => c.id === "links")).toMatchObject({ severity: "fail", detail: expect.stringContaining(clean) });
+  });
+
+  it("is not affected by clean or unavailable results", () => {
+    const r = analyzeEmail(message, DEFAULT_KEYWORDS, [
+      { source: "safe-browsing", status: "clean", summary: "x" },
+      { source: "virustotal", status: "unavailable", summary: "x" },
+    ]);
+    expect(r.riskScore).toBe(0);
   });
 });

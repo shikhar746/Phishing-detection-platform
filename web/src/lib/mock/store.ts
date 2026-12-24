@@ -61,6 +61,9 @@ export const db = {
     add(scan: ScanResult) {
       write("scans", [scan, ...db.scans.all()]);
     },
+    remove(id: string) {
+      write("scans", db.scans.all().filter((s) => s.id !== id));
+    },
   },
   users: {
     all: () => read<AdminUser[]>("users", () => seedUsers()),

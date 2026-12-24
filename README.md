@@ -7,8 +7,9 @@
 > The API runs on Render's free tier, so the first request after a period of inactivity can take up to a minute while it wakes up.
 
 Check whether a URL, email or message is safe or phishing. Every scan runs
-rule-based checks (HTTPS, keywords, domain structure, look-alike tricks) and,
-for URLs, asks **VirusTotal** and **Google Safe Browsing**. You get a risk
+rule-based checks (HTTPS, keywords, domain structure, look-alike tricks) and asks
+**VirusTotal** and **Google Safe Browsing** about the URL, or about the riskiest
+link in a message. You get a risk
 level, a risk percentage, a threat status and a recommendation, plus every
 reason behind the score.
 
@@ -85,6 +86,8 @@ are not configured; the rule-based checks decide the score on their own.
 | `npm run db:local` | Run a local MongoDB on port 27017 (no install needed) |
 | `npm test` | Core, API and web test suites |
 | `npm run typecheck` | Type-check everything |
+| `npm run eval` | Measure the message rules on `evals/messages.csv` (`-- evals/example.csv` to try it) |
+| `npm run ml:data` | Build the AI model's training files (see [ml/README.md](ml/README.md)) |
 | `npm run build` | Build core, API and web |
 | `npm run seed` | Seed the keyword list (`-- --admin <email>` to promote an account) |
 

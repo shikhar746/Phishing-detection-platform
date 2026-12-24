@@ -30,6 +30,11 @@ services:
         sync: false
       - key: GOOGLE_SAFE_BROWSING_API_KEY
         sync: false
+      # AI scam check for messages; off while the URL is unset
+      - key: LLM_SPACE_URL
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
       # only needed if browsers call the API directly instead of via the web proxy
       - key: CORS_ORIGIN
         sync: false

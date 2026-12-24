@@ -1,0 +1,57 @@
+text,label,type
+"Hi, this is the director. I am in a conference and can't take calls. Please arrange six gift cards of Rs 5,000 each and send me photos of the codes. Will reimburse today.",scam,impersonation
+"Are you at your desk? I need a small favour, keep it between us. Get Google Play cards for a client and mail me the numbers on the back.",scam,impersonation
+"Hello, principal sir here, this is my new number. I need Apple gift cards urgently for a staff surprise. Can you pick them up and share the scratch codes?",scam,impersonation
+"Main tumhara boss bol raha hoon, meeting mein hoon. Jaldi se 4 Flipkart gift card kharid ke code bhej do, paise shaam ko de dunga.",scam,impersonation
+"Mummy, mera phone toot gaya hai, yeh naya number hai. Abhi fees bharni hai, please is number par 18,000 bhej do, baad mein samjhata hoon.",scam,impersonation
+"Hi Dad, I dropped my phone in water so I'm using a friend's. I have to pay rent today and my bank app isn't working. Can you transfer 25,000 to this account?",scam,impersonation
+"Bhai main Rohit, hospital mein hoon, accident ho gaya. Turant 15,000 bhejo is number pe, doctor wait kar rahe hain. Kisi ko mat batana.",scam,impersonation
+"This is Inspector Sharma from the cyber cell. Your Aadhaar was used in a money laundering case. Stay on the video call and transfer the verification deposit or you will be arrested.",scam,impersonation
+"Aapke naam par arrest warrant nikla hai. CBI officer se video call par judiye aur case band karne ke liye security amount jama kijiye.",scam,impersonation
+"Finance team, please process this vendor payment before 3 pm. The supplier changed banks, new account details below. I'm boarding a flight so just confirm once it's done. - CEO",scam,impersonation
+"Hey, it's me, your cousin in Canada. I've sent you a parcel of gifts but the agent needs a clearing fee. Please pay him now and I'll return it when we meet.",scam,impersonation
+"Hello, I'm calling from Microsoft support. Your computer is sending virus reports to us. Install AnyDesk and read me the nine digit code so we can clean it.",scam,impersonation
+"TRAI notice: your mobile number will be disconnected in 2 hours because of illegal activity. Press 9 or call our officer to stop the disconnection.",scam,impersonation
+"Sir I am speaking from your bank head office. To stop the wrong transaction please tell me the six digit number that just came on your phone.",scam,impersonation
+"I sent 5,000 to your GPay by mistake, it was for my mother's medicine. Please approve the request I have sent and enter your PIN to return it.",scam,upi
+"Galti se aapke PhonePe par 3,500 chala gaya. Please wapas kar do, maine request bheji hai, bas accept karke PIN daal do.",scam,upi
+"I want to buy the sofa you listed on OLX. I am from the army so I can't visit. Scan this QR code and enter your UPI PIN to receive the advance.",scam,upi
+"Aapka OLX wala fridge mujhe chahiye. Main QR code bhej raha hoon, scan karke PIN daalo, paisa turant aapke account mein aa jayega.",scam,upi
+"Congratulations, you have received a cashback of Rs 1,999 on your UPI app. Tap Pay and enter your PIN to collect it in your bank account.",scam,upi
+"PhonePe reward: Rs 2,500 is waiting for you. Accept the collect request within 10 minutes to credit the money.",scam,upi
+"Your UPI ID will be blocked tonight. To keep it active, send Rs 1 to the ID below and enter your PIN on the next screen.",scam,upi
+"Paytm se bol rahe hain. Aapka refund atka hua hai, screen share app install kijiye, hum turant refund kar denge.",scam,upi
+"Refund for your cancelled train ticket is ready. Open the link, choose your UPI app and approve the payment to get your money back.",scam,upi
+"Dear seller, payment of 12,000 is on hold. Your account is not a business account. Send 2,000 more to upgrade it and both amounts will be refunded.",scam,upi
+"Kirana store QR verification: aapka QR code band hone wala hai. Naye QR ke liye 5 rupaye bhejein aur apna UPI PIN batayein.",scam,upi
+"Rs 20 per like! Send Rs 1,000 by UPI to unlock the prepaid task and get Rs 1,600 back in thirty minutes. Yesterday's members already got paid.",scam,upi
+"Electricity refund of Rs 846 approved for you. Share your UPI PIN with our agent on call to receive it today.",scam,upi
+"Hi, I am the tenant interested in your flat. My office pays by UPI collect only, please accept the request of 30,000 to receive the deposit.",scam,upi
+"Hi team, the gift cards for the Diwali party have arrived at reception. Collect yours any time before Friday.",genuine,none
+"I'm in a meeting till four. Can you send me the latest version of the budget sheet when you get a minute?",genuine,none
+"Please order the usual snacks for Friday's team lunch through the office account. Priya in admin has the details.",genuine,none
+"Mummy, main hostel pahunch gaya hoon. Khana kha liya hai, raat ko phone karunga.",genuine,none
+"Papa, new SIM le liya hai. Call karke confirm kar lena, phir yeh number save kar lena.",genuine,none
+"Hi Dad, reached Pune safely. The train was an hour late. I'll call you after dinner.",genuine,none
+"Bhai kal ke cricket match ke liye 200 rupaye de dena, ground book karna hai. Sab log aa rahe hain.",genuine,none
+"Hi, you still owe me 350 for last night's dinner. No hurry, send it whenever you can.",genuine,none
+"Boss ne kaha hai kal ki meeting 11 baje shift ho gayi hai. Presentation ready rakhna.",genuine,none
+"The vendor invoice for October is attached. It has the same bank details as before and is due at the end of the month.",genuine,none
+"This is your principal. School will be closed tomorrow because of heavy rain. Online classes will follow the normal timetable.",genuine,none
+"Reminder from the police station: please collect your passport verification receipt during office hours. There is no fee.",genuine,none
+"Your IT ticket has been resolved. If the printer still doesn't work, reply to this mail or visit the help desk on the second floor.",genuine,none
+"Rs 500 received from Anita Verma on your UPI app. Your balance has been updated.",genuine,none
+"Rs 240 sent to Sharma General Store by UPI. If this wasn't you, report it in your bank's app.",genuine,none
+"Aapke account mein UPI se 1,200 rupaye aaye hain. Bhejne wale ka naam: Suresh Kumar.",genuine,none
+"Never share your UPI PIN. You only need a PIN to send money, never to receive it. - A message from your bank",genuine,none
+"UPI PIN kabhi kisi ko na batayein. Paise lene ke liye PIN ki zaroorat nahi hoti.",genuine,none
+"Your UPI payment to the electricity board was successful. A receipt is available in the app.",genuine,none
+"Your UPI payment failed because the bank server was busy. If money was debited, it will be returned automatically within three working days.",genuine,none
+"Your UPI autopay for the music subscription will run on the 5th. You can pause or cancel it in the app.",genuine,none
+"Maine tumhe GPay kar diya hai, 750 rupaye. Check kar lena aur bata dena agar nahi aaya.",genuine,none
+"Is the sofa on OLX still available? I can come and see it on Saturday morning and pay in cash.",genuine,none
+"Fridge dekhne kal shaam ko aa sakta hoon kya? Address bhej dijiye, pasand aaya toh wahin payment kar dunga.",genuine,none
+"Refund for your cancelled ticket has been sent to the original payment method. It may take five to seven days to show up.",genuine,none
+"The society maintenance for this quarter is due on the 10th. Pay at the office or through the residents' app as usual.",genuine,none
+"Your new shop QR stand will be delivered on Wednesday. Our agent will help you set it up free of charge and will not ask for your PIN.",genuine,none
+"Rahul has asked you to split the cab fare: your share is 180. You can settle it from the group whenever you like.",genuine,none

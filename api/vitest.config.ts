@@ -18,6 +18,11 @@ export default defineConfig({
       REFRESH_TOKEN_TTL: '7d',
       MONGODB_URI: 'mongodb://127.0.0.1:1/set-per-test-file-by-test-setup',
       GOOGLE_CLIENT_ID: 'test-client-id.apps.googleusercontent.com',
+      VIRUSTOTAL_API_KEY: 'test-virustotal-key',
+      GOOGLE_SAFE_BROWSING_API_KEY: 'test-safe-browsing-key',
+      // off unless a test turns it on, whatever api/.env says
+      LLM_SPACE_URL: '',
+      LLM_API_KEY: '',
       CORS_ORIGIN: 'http://localhost:3000',
       RATE_LIMIT_MAX: '1000',
       SCAN_RATE_LIMIT_MAX: '1000',

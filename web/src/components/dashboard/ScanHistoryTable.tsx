@@ -1,9 +1,9 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, SearchX } from "lucide-react";
+import { ChevronLeft, ChevronRight, SearchX, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { AsyncBoundary } from "@/components/ui/AsyncBoundary";
-import { ButtonLink } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Select } from "@/components/ui/Field";
 import { RiskBadge } from "@/components/ui/RiskBadge";
@@ -11,6 +11,7 @@ import { ScanTypeIcon } from "@/components/ui/ScanTypeIcon";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { EmptyState, Skeleton } from "@/components/ui/States";
 import { ScanResultCard } from "@/components/scanner/ScanResultCard";
+import { errorMessage } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { shortContent, type RiskLevel, type ScanResult, type ScanType } from "@phishlens/core";
 import { formatDateTime, formatRelative } from "@/lib/format";
@@ -36,12 +37,15 @@ interface Props {
   /** Admin logs show which user ran each scan. */
   userNames?: Record<string, string>;
   caption: string;
+  /** Shows a delete button on every scan; rejects when the scan couldn't be deleted. */
+  onDelete?: (scan: ScanResult) => Promise<void>;
 }
 
-export function ScanHistoryTable({ state, userNames, caption }: Props) {
+export function ScanHistoryTable({ state, userNames, caption, onDelete }: Props) {
   const [filters, setFilters] = useState(NO_FILTERS);
   const [page, setPage] = useState(0);
   const [open, setOpen] = useState<ScanResult | null>(null);
+  const [deleting, setDeleting] = useState<ScanResult | null>(null);
 
   const filtered = useMemo(
     () => (state.data ?? []).filter((s) => matches(s, filters, userNames)),
@@ -135,6 +139,7 @@ export function ScanHistoryTable({ state, userNames, caption }: Props) {
                   <th scope="col" className="px-3 py-2.5 text-right font-semibold">Score</th>
                   <th scope="col" className="px-3 py-2.5 font-semibold">Status</th>
                   <th scope="col" className="py-2.5 pl-3 pr-6 text-right font-semibold">When</th>
+                  {onDelete && <th scope="col" className="py-2.5 pr-4"><span className="sr-only">Delete</span></th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-line/60">
@@ -160,6 +165,11 @@ export function ScanHistoryTable({ state, userNames, caption }: Props) {
                     <td className="whitespace-nowrap py-3 pl-3 pr-6 text-right text-ink-muted">
                       <time dateTime={s.createdAt} title={formatDateTime(s.createdAt)}>{formatRelative(s.createdAt)}</time>
                     </td>
+                    {onDelete && (
+                      <td className="w-px py-1.5 pr-4">
+                        <DeleteButton scan={s} onClick={() => setDeleting(s)} />
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -169,8 +179,8 @@ export function ScanHistoryTable({ state, userNames, caption }: Props) {
           {/* Mobile list */}
           <ul className="divide-y divide-line/60 border-t border-line/70 md:hidden" aria-label={caption}>
             {rows.map((s) => (
-              <li key={s.id}>
-                <button type="button" onClick={() => setOpen(s)} className="flex w-full items-start gap-3 px-5 py-4 text-left hover:bg-surface/70">
+              <li key={s.id} className="flex items-center">
+                <button type="button" onClick={() => setOpen(s)} className="flex min-w-0 flex-1 items-start gap-3 px-5 py-4 text-left hover:bg-surface/70">
                   <ScanTypeIcon type={s.type} className="mt-0.5 size-4 shrink-0 text-ink-faint" />
                   <span className="min-w-0 flex-1">
                     <span className={cn("block truncate text-sm text-ink", s.type === "url" && "font-mono text-xs")}>{shortContent(s.content, 70)}</span>
@@ -183,6 +193,7 @@ export function ScanHistoryTable({ state, userNames, caption }: Props) {
                     </span>
                   </span>
                 </button>
+                {onDelete && <DeleteButton scan={s} onClick={() => setDeleting(s)} className="mr-3" />}
               </li>
             ))}
           </ul>
@@ -221,6 +232,55 @@ export function ScanHistoryTable({ state, userNames, caption }: Props) {
       <Dialog open={open !== null} onClose={() => setOpen(null)} title="Scan details">
         {open && <ScanResultCard scan={open} />}
       </Dialog>
+
+      {onDelete && (
+        <Dialog open={deleting !== null} onClose={() => setDeleting(null)} title="Delete scan" className="max-w-md">
+          {deleting && <ConfirmDelete scan={deleting} onDelete={onDelete} onClose={() => setDeleting(null)} />}
+        </Dialog>
+      )}
+    </div>
+  );
+}
+
+function DeleteButton({ scan, onClick, className }: { scan: ScanResult; onClick: () => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn("grid size-9 shrink-0 place-items-center rounded-lg text-ink-faint hover:bg-risk-high-soft hover:text-risk-high-ink", className)}
+      aria-label={`Delete scan of ${shortContent(scan.content, 80)}`}
+    >
+      <Trash2 className="size-4" aria-hidden />
+    </button>
+  );
+}
+
+function ConfirmDelete({ scan, onDelete, onClose }: { scan: ScanResult; onDelete: (scan: ScanResult) => Promise<void>; onClose: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function confirm() {
+    setBusy(true);
+    setError(null);
+    try {
+      await onDelete(scan);
+      onClose();
+    } catch (err) {
+      setError(errorMessage(err));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="bg-surface-raised p-6">
+      <h2 className="pr-10 text-lg font-semibold text-ink">Delete this scan?</h2>
+      <p className="mt-3 truncate rounded-lg bg-surface px-3 py-2 text-sm text-ink-soft">{shortContent(scan.content, 90)}</p>
+      <p className="mt-3 text-sm text-ink-muted">It will be removed from your history, statistics and reports. This can&apos;t be undone.</p>
+      {error && <p role="alert" className="mt-3 text-sm text-risk-high-ink">Couldn&apos;t delete the scan: {error}</p>}
+      <div className="mt-5 flex justify-end gap-2">
+        <Button variant="secondary" size="sm" onClick={onClose} disabled={busy}>Cancel</Button>
+        <Button variant="danger" size="sm" onClick={confirm} loading={busy}>Delete scan</Button>
+      </div>
     </div>
   );
 }

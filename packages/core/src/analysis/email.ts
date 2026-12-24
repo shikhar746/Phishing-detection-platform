@@ -1,6 +1,7 @@
 // Email / message rules. Links found in the text are scored with the URL rules.
 
-import type { CheckResult, KeywordCategory } from "../types.js";
+import type { CheckResult, KeywordCategory, ReputationResult } from "../types.js";
+import { normalizeUrl, validateUrl } from "../validation.js";
 import type { KeywordRule } from "./keywords.js";
 import { passed, runRules, score, type Analysis, type Rule } from "./score.js";
 import { analyzeUrl } from "./url.js";
@@ -9,6 +10,8 @@ interface EmailContext {
   text: string;
   lower: string;
   keywords: KeywordRule[];
+  /** What the reputation services said about the message's riskiest link. */
+  reputation: ReputationResult[];
 }
 
 function matchesPhrase(haystack: string, term: string): boolean {
@@ -46,19 +49,32 @@ const alarmistTone: Rule<EmailContext> = ({ text }) => {
 
 const URL_IN_TEXT = /\b(?:https?:\/\/|www\.)[^\s<>"')]+/gi;
 
-const embeddedLinks: Rule<EmailContext> = ({ text, keywords }) => {
-  const links = Array.from(new Set(text.match(URL_IN_TEXT) ?? [])).slice(0, 5);
-  if (!links.length) return passed("links", "Links", "No links in the message.");
+/** The first few links in a message, riskiest first. Text that isn't a scannable URL after all is dropped. */
+function scoreLinks(text: string, keywords: KeywordRule[]): { link: string; analysis: Analysis }[] {
+  const links = (text.match(URL_IN_TEXT) ?? []).map((link) => link.replace(/[.,;:!?]+$/, ""));
+  return Array.from(new Set(links))
+    .filter((link) => validateUrl(link) === null)
+    .slice(0, 5)
+    .map((link) => ({ link, analysis: analyzeUrl(link, keywords) }))
+    .sort((a, b) => b.analysis.riskScore - a.analysis.riskScore);
+}
 
-  const scored = links.flatMap((link) => {
-    try {
-      return [{ link, analysis: analyzeUrl(link.replace(/[.,;]+$/, ""), keywords) }];
-    } catch {
-      return []; // not a parseable URL after all
+/** The one link in a message most worth a reputation lookup, or null when it has none. */
+export function riskiestLink(text: string, keywords: KeywordRule[]): string | null {
+  const worst = scoreLinks(text, keywords)[0];
+  return worst ? normalizeUrl(worst.link) : null;
+}
+
+const embeddedLinks: Rule<EmailContext> = ({ text, keywords, reputation }) => {
+  const links = scoreLinks(text, keywords);
+  const worst = links[0];
+  if (!worst) return passed("links", "Links", "No links in the message.");
+
+  if (worst.analysis.riskLevel === "low") {
+    // the reputation checks carry the points; this only says which link they are about
+    if (reputation.some((r) => r.status === "flagged")) {
+      return { id: "links", label: "Suspicious link", detail: `Links to ${worst.link}, which is on a list of unsafe sites.`, severity: "fail", weight: 0 };
     }
-  });
-  const worst = scored.sort((a, b) => b.analysis.riskScore - a.analysis.riskScore)[0];
-  if (!worst || worst.analysis.riskLevel === "low") {
     return passed("links", "Links", `${links.length} link${links.length > 1 ? "s" : ""} checked, none look risky.`);
   }
   const high = worst.analysis.riskLevel === "high";
@@ -81,6 +97,8 @@ const EMAIL_RULES: Rule<EmailContext>[] = [
   embeddedLinks,
 ];
 
-export function analyzeEmail(text: string, keywords: KeywordRule[]): Analysis {
-  return score("email", runRules(EMAIL_RULES, { text, lower: text.toLowerCase(), keywords }));
+/** `reputation` is about the message's riskiestLink(); `extraChecks` are made outside the rules, such as the API's AI check. */
+export function analyzeEmail(text: string, keywords: KeywordRule[], reputation: ReputationResult[] = [], extraChecks: CheckResult[] = []): Analysis {
+  const rules = runRules(EMAIL_RULES, { text, lower: text.toLowerCase(), keywords, reputation });
+  return score("email", [...rules, ...extraChecks], reputation);
 }

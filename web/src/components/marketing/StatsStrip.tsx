@@ -1,10 +1,10 @@
 import { Reveal } from "@/components/motion/Reveal";
-import { DEFAULT_KEYWORDS } from "@phishlens/core";
+import { DEFAULT_KEYWORDS, URL_CHECK_COUNT } from "@phishlens/core";
 
 // Product facts, not usage numbers — swap in live platform totals from the
 // API (e.g. GET /api/stats/public) once real traffic exists.
 const STATS = [
-  { value: "11", label: "link-structure checks per URL" },
+  { value: String(URL_CHECK_COUNT), label: "link-structure checks per URL" },
   { value: `${DEFAULT_KEYWORDS.length}+`, label: "phishing keywords and phrases" },
   { value: "2", label: "reputation services queried" },
   { value: "~2s", label: "typical time to a verdict" },

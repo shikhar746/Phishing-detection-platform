@@ -129,6 +129,9 @@ const length: Rule<UrlContext> = ({ href }) =>
 
 const URL_RULES: Rule<UrlContext>[] = [https, ipHost, atSign, punycode, brandImpersonation, suspiciousKeywords, domainStructure, shortener, length];
 
+/** How many checks every URL goes through, so the site never advertises a stale number. */
+export const URL_CHECK_COUNT = URL_RULES.length;
+
 export function analyzeUrl(rawUrl: string, keywords: KeywordRule[], reputation: ReputationResult[] = []): Analysis {
   const href = normalizeUrl(rawUrl);
   const url = new URL(href);

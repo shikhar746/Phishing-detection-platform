@@ -106,6 +106,11 @@ export const env = {
     VIRUSTOTAL_API_KEY: optionalString('VIRUSTOTAL_API_KEY'),
     GOOGLE_SAFE_BROWSING_API_KEY: optionalString('GOOGLE_SAFE_BROWSING_API_KEY'),
 
+    // AI scam check for messages; off while LLM_SPACE_URL is unset
+    LLM_SPACE_URL: optionalString('LLM_SPACE_URL'),
+    LLM_API_KEY: optionalString('LLM_API_KEY'),
+    LLM_TIMEOUT_MS: optionalNumber('LLM_TIMEOUT_MS', 10_000),
+
     // failed sign-in attempts per window, per client IP
     RATE_LIMIT_WINDOW_MINUTES: optionalNumber('RATE_LIMIT_WINDOW_MINUTES', 15),
     RATE_LIMIT_MAX: optionalNumber('RATE_LIMIT_MAX', 10),

@@ -50,6 +50,13 @@ describe('VirusTotal', () => {
     expect(String(submit!.body)).toBe(new URLSearchParams({ url: URL }).toString())
   })
 
+  it('does not submit unknown URLs that may be private', async () => {
+    fetchMock.mockResolvedValueOnce(json(404))
+    const result = await checkVirusTotal(URL, 'k', 1000, { submitUnknown: false })
+    expect(result).toMatchObject({ status: 'unavailable', summary: 'Not yet known to VirusTotal.' })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
   it('degrades on rate limits, errors and missing keys', async () => {
     fetchMock.mockResolvedValueOnce(json(429))
     expect((await checkVirusTotal(URL, 'k', 1000)).summary).toMatch(/rate limit/)
@@ -94,9 +101,6 @@ describe('Google Safe Browsing', () => {
 
 describe('checkReputation', () => {
   it('queries both services and turns a timeout into "unavailable" without failing the other', async () => {
-    // env.ts is first loaded by this import, so the keys take effect
-    process.env.VIRUSTOTAL_API_KEY = 'vt-key'
-    process.env.GOOGLE_SAFE_BROWSING_API_KEY = 'sb-key'
     const { checkReputation } = await vi.importActual<typeof import('../src/services/reputation/index.js')>('../src/services/reputation/index.js')
 
     fetchMock.mockImplementation(async (input) =>
